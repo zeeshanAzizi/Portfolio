@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohd Zeeshan Azizi — .NET Full Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F1419;
+    --surface: #161B22;
+    --surface-2: #1C232C;
+    --border: #2A323D;
+    --text: #E6EDF3;
+    --muted: #8B949E;
+    --accent: #8B7CFC;
+    --accent-soft: rgba(139,124,252,0.12);
+    --green: #2FD992;
+    --amber: #E8A23D;
+    --rose: #F0719B;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(139,124,252,0.08), transparent 40%),
+      radial-gradient(circle at 85% 0%, rgba(47,217,146,0.06), transparent 35%);
+    pointer-events:none;
+    z-index:0;
+  }
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background: var(--accent); color:#0F1419; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:var(--bg); }
+  ::-webkit-scrollbar-thumb{ background:var(--border); border-radius:6px; }
+
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 28px; position:relative; z-index:1; }
+
+  /* NAV - menu bar style */
+  header.menubar{
+    position:sticky; top:0; z-index:50;
+    background: rgba(15,20,25,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .menubar-inner{
+    max-width:1080px; margin:0 auto; padding:0 28px;
+    display:flex; align-items:center; justify-content:space-between;
+    height:56px;
+  }
+  .brand{
+    font-family:var(--mono); font-weight:700; font-size:14.5px;
+    display:flex; align-items:center; gap:8px; color:var(--text);
+  }
+  .brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+  nav.menu-items{ display:flex; gap:2px; font-family:var(--mono); font-size:13px; color:var(--muted); }
+  nav.menu-items a{ padding:8px 12px; border-radius:6px; transition:.2s; }
+  nav.menu-items a:hover{ color:var(--text); background:var(--surface-2); }
+  .status-pill{
+    font-family:var(--mono); font-size:11.5px; color:var(--green);
+    display:flex; align-items:center; gap:6px;
+    border:1px solid rgba(47,217,146,0.3); padding:5px 10px; border-radius:20px;
+    background:rgba(47,217,146,0.06);
+  }
+  .status-pill .blip{ width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+
+  @media (max-width:760px){
+    nav.menu-items{ display:none; }
+  }
+
+  /* HERO - editor window */
+  .hero{ padding:72px 0 56px; position:relative; z-index:1; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12.5px; color:var(--accent);
+    letter-spacing:.06em; margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:"//"; color:var(--muted); }
+
+  .editor-window{
+    background: var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+  }
+  .editor-titlebar{
+    display:flex; align-items:center; gap:8px;
+    background: var(--surface-2);
+    padding:10px 14px;
+    border-bottom:1px solid var(--border);
+  }
+  .tlcircle{ width:11px; height:11px; border-radius:50%; }
+  .editor-tabs{
+    display:flex; margin-top:0; background:var(--surface-2); border-bottom:1px solid var(--border);
+    font-family:var(--mono); font-size:12.5px; overflow-x:auto;
+  }
+  .etab{ padding:10px 18px; color:var(--muted); border-right:1px solid var(--border); white-space:nowrap; cursor:default; }
+  .etab.active{ color:var(--text); background:var(--bg); border-top:2px solid var(--accent); margin-top:-1px; }
+  .editor-body{ display:flex; font-family:var(--mono); font-size:13.5px; }
+  .gutter{
+    padding:24px 14px; text-align:right; color:#3D4754; user-select:none;
+    background: var(--bg); border-right:1px solid var(--border);
+    line-height:1.85;
+  }
+  .code{ padding:24px 22px; line-height:1.85; flex:1; min-width:0; overflow-x:auto; background:var(--bg); }
+  .code .kw{ color:#C586C0; }
+  .code .type{ color:#4EC9B0; }
+  .code .str{ color:#E8A23D; }
+  .code .fn{ color:#8B7CFC; }
+  .code .cm{ color:#5C6470; font-style:italic; }
+  .code .prop{ color:#79B8FF; }
+  .cursor-blink{ display:inline-block; width:7px; height:15px; background:var(--accent); animation:blink 1s step-end infinite; vertical-align:middle; margin-left:2px; }
+  @keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:0; } }
+
+  .hero-cta{ display:flex; gap:12px; margin-top:24px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:13px; padding:11px 20px; border-radius:7px;
+    display:inline-flex; align-items:center; gap:8px; transition:.2s; border:1px solid transparent;
+  }
+  .btn-primary{ background:var(--accent); color:#10131A; font-weight:600; }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 24px -8px rgba(139,124,252,0.6); }
+  .btn-ghost{ border-color:var(--border); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  /* SECTION generic */
+  section{ padding:64px 0; position:relative; z-index:1; border-top:1px solid var(--border); }
+  .sec-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:34px; }
+  .sec-num{ font-family:var(--mono); color:var(--accent); font-size:13px; }
+  .sec-title{ font-family:var(--mono); font-size:22px; font-weight:700; }
+  .sec-sub{ color:var(--muted); font-size:14px; font-family:var(--mono); margin-left:auto; }
+
+  /* SKILLS as package manifest */
+  .manifest{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+  }
+  .manifest-bar{ background:var(--surface-2); padding:10px 16px; font-family:var(--mono); font-size:12.5px; color:var(--muted); border-bottom:1px solid var(--border); }
+  .manifest-body{ padding:22px 24px; font-family:var(--mono); font-size:13px; }
+  .pkg-group{ margin-bottom:18px; }
+  .pkg-group:last-child{ margin-bottom:0; }
+  .pkg-group-label{ color:#5C6470; margin-bottom:8px; }
+  .pkg-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pkg{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:6px;
+    padding:6px 11px; font-size:12.5px; color:var(--text); transition:.2s;
+  }
+  .pkg:hover{ border-color:var(--accent); color:var(--accent); transform:translateY(-1px); }
+  .pkg .v{ color:var(--green); }
+  .pkg.new::after{ content:"new"; font-size:9px; background:var(--rose); color:#10131A; padding:1px 5px; border-radius:4px; margin-left:4px; font-weight:700; }
+
+  /* EXPERIENCE - git log */
+  .gitlog{ position:relative; padding-left:28px; }
+  .gitlog::before{ content:""; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background:var(--border); }
+  .commit{ position:relative; padding-bottom:34px; }
+  .commit:last-child{ padding-bottom:0; }
+  .commit::before{
+    content:""; position:absolute; left:-28px; top:5px; width:13px; height:13px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--accent);
+  }
+  .commit-meta{ font-family:var(--mono); font-size:12px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .commit-hash{ color:var(--accent); }
+  .commit-title{ font-size:17px; font-weight:700; margin-bottom:4px; }
+  .commit-role{ font-family:var(--mono); font-size:12.5px; color:var(--green); margin-bottom:14px; }
+  ul.changelog{ list-style:none; }
+  ul.changelog li{ position:relative; padding-left:20px; margin-bottom:9px; color:#C4CCD6; font-size:14.5px; }
+  ul.changelog li::before{ content:"+"; position:absolute; left:0; color:var(--green); font-family:var(--mono); font-weight:700; }
+
+  .subproject{
+    margin-top:18px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:18px 20px;
+  }
+  .subproject + .subproject{ margin-top:14px; }
+  .subproject-head{ display:flex; align-items:center; justify-content:between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .subproject-title{ font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .subproject-title svg{ flex-shrink:0; }
+  .subproject-date{ font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-left:auto; }
+  .tech-tags{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+  .tech-tag{ font-family:var(--mono); font-size:11px; color:var(--accent); background:var(--accent-soft); padding:3px 9px; border-radius:5px; }
+
+  /* PROJECTS as repo cards */
+  .repo-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:760px){ .repo-grid{ grid-template-columns:1fr; } }
+  .repo-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:22px;
+    transition:.25s;
+  }
+  .repo-card:hover{ border-color:var(--accent); transform:translateY(-3px); box-shadow:0 16px 30px -16px rgba(139,124,252,0.4); }
+  .repo-card-top{ display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+  .repo-icon{ color:var(--muted); }
+  .repo-name{ font-family:var(--mono); font-weight:700; font-size:15px; color:var(--accent); }
+  .repo-badge{ margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--green); border:1px solid rgba(47,217,146,0.35); padding:2px 8px; border-radius:12px; }
+  .repo-desc{ color:#C4CCD6; font-size:14px; margin-bottom:14px; }
+  .repo-langs{ display:flex; gap:6px; flex-wrap:wrap; }
+  .lang-dot{ width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:5px; }
+
+  /* EDUCATION */
+  .edu-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:24px;
+    display:flex; gap:18px; align-items:flex-start;
+  }
+  .edu-icon{ color:var(--accent); flex-shrink:0; }
+  .edu-degree{ font-weight:700; font-size:16px; margin-bottom:4px; }
+  .edu-school{ color:var(--muted); font-size:14px; margin-bottom:4px; }
+  .edu-date{ font-family:var(--mono); font-size:12px; color:#5C6470; }
+
+  .lang-row{ display:flex; gap:24px; margin-top:24px; flex-wrap:wrap; }
+  .lang-item{ font-family:var(--mono); font-size:13px; color:var(--muted); }
+  .lang-item b{ color:var(--text); }
+
+  /* CONTACT - terminal */
+  .terminal{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+  }
+  .terminal-bar{ background:var(--surface-2); padding:10px 16px; display:flex; gap:7px; border-bottom:1px solid var(--border); }
+  .terminal-body{ padding:28px 26px; font-family:var(--mono); font-size:14px; }
+  .term-line{ margin-bottom:12px; }
+  .prompt{ color:var(--green); }
+  .term-cmd{ color:var(--text); }
+  .term-out{ color:var(--muted); margin-left:18px; margin-bottom:14px; }
+  .contact-links{ display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+  .contact-links a{
+    display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:13px;
+    border:1px solid var(--border); padding:10px 16px; border-radius:7px; transition:.2s;
+  }
+  .contact-links a:hover{ border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
+
+  footer{ padding:30px 0 50px; text-align:center; font-family:var(--mono); font-size:12px; color:#4A5260; }
+
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.show{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    .reveal{ opacity:1; transform:none; }
+  }
+
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+</style>
+</head>
+<body>
+
+<header class="menubar">
+  <div class="menubar-inner">
+    <div class="brand"><span class="dot"></span> zeeshan.azizi</div>
+    <nav class="menu-items">
+      <a href="#about">about</a>
+      <a href="#skills">skills</a>
+      <a href="#experience">experience</a>
+      <a href="#projects">projects</a>
+      <a href="#education">education</a>
+      <a href="#contact">contact</a>
+    </nav>
+    <div class="status-pill"><span class="blip"></span> Available — Immediate</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" id="about">
+    <div class="eyebrow">.NET FULL STACK DEVELOPER · NOIDA, INDIA</div>
+    <div class="editor-window reveal">
+      <div class="editor-titlebar">
+        <span class="tlcircle" style="background:#FF5F57;"></span>
+        <span class="tlcircle" style="background:#FEBC2E;"></span>
+        <span class="tlcircle" style="background:#28C840;"></span>
+      </div>
+      <div class="editor-tabs">
+        <div class="etab active">Profile.cs</div>
+        <div class="etab">README.md</div>
+        <div class="etab">contact.json</div>
+      </div>
+      <div class="editor-body">
+        <div class="gutter">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11</div>
+        <div class="code">
+<span class="kw">namespace</span> <span class="type">Portfolio</span>
+{
+    <span class="kw">public class</span> <span class="type">MohdZeeshanAzizi</span> : <span class="type">IFullStackDeveloper</span>
+    {
+        <span class="kw">public string</span> <span class="prop">Role</span> => <span class="str">".NET Full Stack Developer"</span>;
+        <span class="kw">public int</span> <span class="prop">YearsExperience</span> => <span class="str">4</span>;
+        <span class="kw">public string</span>[] <span class="prop">CoreStack</span> => { <span class="str">"ASP.NET Core"</span>, <span class="str">"C#"</span>, <span class="str">"Azure"</span>, <span class="str">"Microservices"</span> };
+
+        <span class="kw">public string</span> <span class="fn">Summary</span>() =>
+            <span class="str">"Builds scalable APIs &amp; cloud-native systems, ships 25% faster response times."</span><span class="cursor-blink"></span>
+    }
+}</div>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#contact">$ contact --me</a>
+      <a class="btn btn-ghost" href="#experience">git log --experience</a>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <span class="sec-title">dependencies.json</span>
+      <span class="sec-sub">core skill set</span>
+    </div>
+    <div class="manifest reveal">
+      <div class="manifest-bar">~/zeeshan-azizi/skills $ cat dependencies.json</div>
+      <div class="manifest-body">
+        <div class="pkg-group">
+          <div class="pkg-group-label">"languages-frameworks":</div>
+          <div class="pkg-row">
+            <span class="pkg">C# <span class="v">^12.0</span></span>
+            <span class="pkg">ASP.NET Core <span class="v">^8.0</span></span>
+            <span class="pkg">.NET Core Web API</span>
+            <span class="pkg">MVC</span>
+            <span class="pkg">Entity Framework Core</span>
+            <span class="pkg">SQL</span>
+          </div>
+        </div>
+        <div class="pkg-group">
+          <div class="pkg-group-label">"architecture-patterns":</div>
+          <div class="pkg-row">
+            <span class="pkg">Microservices</span>
+            <span class="pkg">Clean Architecture</span>
+            <span class="pkg">API Gateway</span>
+            <span class="pkg">CQRS</span>
+            <span class="pkg">Repository Pattern</span>
+            <span class="pkg">Unit of Work</span>
+            <span class="pkg">Dependency Injection</span>
+            <span class="pkg">SOLID</span>
+          </div>
+        </div>
+        <div class="pkg-group">
+          <div class="pkg-group-label">"cloud-devops":</div>
+          <div class="pkg-row">
+            <span class="pkg">Azure DevOps</span>
+            <span class="pkg">Azure Blob Storage</span>
+            <span class="pkg">Azure Functions</span>
+            <span class="pkg">CI/CD Pipelines</span>
+            <span class="pkg">Docker <span class="v">containers</span></span>
+            <span class="pkg new">Kubernetes</span>
+            <span class="pkg new">RabbitMQ</span>
+          </div>
+        </div>
+        <div class="pkg-group">
+          <div class="pkg-group-label">"database":</div>
+          <div class="pkg-row">
+            <span class="pkg">SQL Server</span>
+            <span class="pkg">Stored Procedures</span>
+            <span class="pkg">Triggers</span>
+            <span class="pkg">Views</span>
+            <span class="pkg">CTEs</span>
+          </div>
+        </div>
+        <div class="pkg-group">
+          <div class="pkg-group-label">"security":</div>
+          <div class="pkg-row">
+            <span class="pkg">JWT Authentication</span>
+            <span class="pkg">OAuth2</span>
+            <span class="pkg">ASP.NET Identity</span>
+            <span class="pkg">SSO</span>
+          </div>
+        </div>
+        <div class="pkg-group">
+          <div class="pkg-group-label">"tools-testing":</div>
+          <div class="pkg-row">
+            <span class="pkg">Swagger</span>
+            <span class="pkg">Postman</span>
+            <span class="pkg">xUnit</span>
+            <span class="pkg">NUnit</span>
+            <span class="pkg">Git</span>
+            <span class="pkg">TFS</span>
+            <span class="pkg">Visual Studio</span>
+            <span class="pkg">Encompass SDK/LOS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <span class="sec-title">git log --experience</span>
+      <span class="sec-sub">April 2022 → present</span>
+    </div>
+    <div class="gitlog reveal">
+      <div class="commit">
+        <div class="commit-meta">
+          <span class="commit-hash">#a3f9e21</span>
+          <span>April 2022 — Present</span>
+          <span>Noida, India</span>
+        </div>
+        <div class="commit-title">Chetu India Private Limited</div>
+        <div class="commit-role">.NET Developer</div>
+        <ul class="changelog">
+          <li>Design and develop scalable, high-performance web applications using ASP.NET Core, C#, and SQL Server for enterprise clients.</li>
+          <li>Develop and optimize RESTful APIs, improving response time by 25% through query tuning and efficient code design.</li>
+          <li>Architect Microservices-based solutions using Dependency Injection, Middleware, Repository Pattern, and API Gateway for scalable system design.</li>
+          <li>Implement secure JWT-based authentication and authorization mechanisms to protect application data and APIs.</li>
+          <li>Collaborate in Agile/Scrum teams across sprint planning, stand-ups, and retrospectives to ensure timely feature delivery.</li>
+          <li>Conduct code reviews and mentor junior developers, improving overall code quality and team output.</li>
+          <li>Perform root cause analysis (RCA) and resolve production issues, ensuring high system reliability and minimal downtime.</li>
+          <li>Optimize SQL queries, stored procedures, and indexing strategies to improve database performance.</li>
+        </ul>
+
+        <div class="subproject">
+          <div class="subproject-head">
+            <div class="subproject-title">📁 Loan Management System — Encompass LOS Integration</div>
+          </div>
+          <ul class="changelog">
+            <li>Developed Windows Services and Console Applications integrating with Encompass LOS to automate loan workflows.</li>
+            <li>Built custom Encompass plugins to streamline loan processing and reduce manual effort.</li>
+            <li>Delivered the solution using .NET Core MVC and SQL Server, with Git and Azure DevOps, following Agile methodology.</li>
+            <li>Migrated the application from .NET 6 to .NET 8 with C# 12, improving performance, scalability, and maintainability.</li>
+          </ul>
+          <div class="tech-tags">
+            <span class="tech-tag">.NET 8</span><span class="tech-tag">C# 12</span><span class="tech-tag">SQL Server</span><span class="tech-tag">Azure DevOps</span><span class="tech-tag">Encompass LOS</span>
+          </div>
+        </div>
+
+        <div class="subproject">
+          <div class="subproject-head">
+            <div class="subproject-title">📁 DIR Wage Management &amp; Certification System</div>
+          </div>
+          <ul class="changelog">
+            <li>Built a full-stack application using .NET Core MVC, Web API, SQL Server, Angular, JavaScript, HTML, and CSS, following Agile/Scrum practices.</li>
+            <li>Implemented Azure Blob Storage for image handling and configured CI/CD pipelines for automated, reliable deployments.</li>
+            <li>Led the architectural migration from a monolithic design to Microservices with an API Gateway for centralized request routing.</li>
+            <li>Implemented secure authentication and authorization using ASP.NET Identity on the UI and JWT for backend API authorization.</li>
+          </ul>
+          <div class="tech-tags">
+            <span class="tech-tag">.NET Core MVC</span><span class="tech-tag">Angular</span><span class="tech-tag">Azure Blob Storage</span><span class="tech-tag">CI/CD</span><span class="tech-tag">Microservices</span>
+          </div>
+        </div>
+
+        <div class="subproject">
+          <div class="subproject-head">
+            <div class="subproject-title">📁 Hospitality Management Platform</div>
+            <div class="subproject-date">Aug 2024 — Present</div>
+          </div>
+          <ul class="changelog">
+            <li>Developed hospitality management platform using .NET Core MVC, Web API, Angular 15, and SQL Server.</li>
+            <li>Implemented Single Sign-On (SSO) and JWT-based authorization for secure authentication.</li>
+            <li>Migrated application from Monolithic Architecture to Microservices Architecture using API Gateway.</li>
+            <li>Implemented CI/CD pipeline using Azure DevOps for automated deployment.</li>
+            <li>Upgraded application from .NET 6 to .NET 8 with C# 12 for improved performance and scalability.</li>
+          </ul>
+          <div class="tech-tags">
+            <span class="tech-tag">ASP.NET Core</span><span class="tech-tag">.NET 8</span><span class="tech-tag">Angular 15</span><span class="tech-tag">SQL Server</span><span class="tech-tag">Azure Blob Storage</span><span class="tech-tag">Azure DevOps</span><span class="tech-tag">JWT</span><span class="tech-tag">Microservices</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <span class="sec-title">pinned repositories</span>
+      <span class="sec-sub">featured work</span>
+    </div>
+    <div class="repo-grid reveal">
+      <div class="repo-card">
+        <div class="repo-card-top">
+          <span class="repo-icon">📦</span>
+          <span class="repo-name">loan-management-system</span>
+          <span class="repo-badge">production</span>
+        </div>
+        <div class="repo-desc">Windows Services &amp; console apps integrating Encompass LOS to automate loan origination workflows, migrated .NET 6 → .NET 8.</div>
+        <div class="repo-langs">
+          <span><span class="lang-dot" style="background:#8B7CFC;"></span>C#</span>
+          <span><span class="lang-dot" style="background:#4EC9B0;"></span>SQL Server</span>
+          <span><span class="lang-dot" style="background:#E8A23D;"></span>Azure DevOps</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <div class="repo-card-top">
+          <span class="repo-icon">📦</span>
+          <span class="repo-name">dir-wage-management</span>
+          <span class="repo-badge">production</span>
+        </div>
+        <div class="repo-desc">Full-stack wage certification system: monolith → microservices migration with API Gateway and Azure Blob Storage.</div>
+        <div class="repo-langs">
+          <span><span class="lang-dot" style="background:#8B7CFC;"></span>.NET Core</span>
+          <span><span class="lang-dot" style="background:#79B8FF;"></span>Angular</span>
+          <span><span class="lang-dot" style="background:#2FD992;"></span>Azure</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <div class="repo-card-top">
+          <span class="repo-icon">📦</span>
+          <span class="repo-name">hospitality-management-platform</span>
+          <span class="repo-badge">active</span>
+        </div>
+        <div class="repo-desc">SSO + JWT secured hospitality platform built on Angular 15 &amp; .NET 8, deployed via Azure DevOps CI/CD pipelines.</div>
+        <div class="repo-langs">
+          <span><span class="lang-dot" style="background:#8B7CFC;"></span>.NET 8</span>
+          <span><span class="lang-dot" style="background:#79B8FF;"></span>Angular 15</span>
+          <span><span class="lang-dot" style="background:#F0719B;"></span>SSO/JWT</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <div class="repo-card-top">
+          <span class="repo-icon">📦</span>
+          <span class="repo-name">cloud-native-toolkit</span>
+          <span class="repo-badge">ongoing</span>
+        </div>
+        <div class="repo-desc">Exploring containerized, event-driven backends — Docker images, Kubernetes deployments, and RabbitMQ messaging for resilient microservices.</div>
+        <div class="repo-langs">
+          <span><span class="lang-dot" style="background:#2FD992;"></span>Docker</span>
+          <span><span class="lang-dot" style="background:#326CE5;"></span>Kubernetes</span>
+          <span><span class="lang-dot" style="background:#FF6600;"></span>RabbitMQ</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <span class="sec-title">education.yml</span>
+    </div>
+    <div class="edu-card reveal">
+      <span class="edu-icon">🎓</span>
+      <div>
+        <div class="edu-degree">Bachelor of Technology (B.Tech), Computer Science</div>
+        <div class="edu-school">Abdul Kalam Technical University, Lucknow</div>
+        <div class="edu-date">May 2015 — June 2019</div>
+      </div>
+    </div>
+    <div class="lang-row reveal">
+      <div class="lang-item">languages: <b>English</b>, <b>Hindi</b>, <b>Urdu</b></div>
+      <div class="lang-item">notice_period: <b>Immediate</b></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <span class="sec-title">contact --me</span>
+    </div>
+    <div class="terminal reveal">
+      <div class="terminal-bar">
+        <span class="tlcircle" style="background:#FF5F57;"></span>
+        <span class="tlcircle" style="background:#FEBC2E;"></span>
+        <span class="tlcircle" style="background:#28C840;"></span>
+      </div>
+      <div class="terminal-body">
+        <div class="term-line"><span class="prompt">zeeshan@portfolio</span>:~$ <span class="term-cmd">whoami --contact</span></div>
+        <div class="term-out">resolving available channels...</div>
+        <div class="contact-links">
+          <a href="mailto:zeeshan.azizi7905@gmail.com">✉ zeeshan.azizi7905@gmail.com</a>
+          <a href="tel:+917905013367">☎ +91-7905013367</a>
+          <a href="#">📍 Noida, Uttar Pradesh, India</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  built with html · css · js — © 2026 Mohd Zeeshan Azizi
+</footer>
+
+<script>
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el=> io.observe(el));
+
+  // smooth active nav highlight (optional subtle touch)
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav.menu-items a');
+  const navIo = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const id = entry.target.getAttribute('id');
+      const link = document.querySelector('nav.menu-items a[href="#'+id+'"]');
+      if(!link) return;
+      if(entry.isIntersecting){
+        navLinks.forEach(l=> l.style.color = '');
+        link.style.color = 'var(--accent)';
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s=> navIo.observe(s));
+</script>
+
+</body>
+</html>
